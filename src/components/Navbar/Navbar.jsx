@@ -47,9 +47,9 @@ function Navbar() {
                 </Link>
 
                 <nav className="navbar-links">
-                    <Link to="/carrinho" className="navbar-carrinho">
-                        <i className="fi fi-rr-shopping-cart"></i>
-                        Carrinho
+                    <Link to="/home" className="navbar-carrinho">
+                        <i className="fi fi-rr-home"></i>
+                        Página inicial
                     </Link>
 
                     <div className="navbar-usuario" ref={areaPerfil}>

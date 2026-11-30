@@ -2,7 +2,7 @@ import { useState } from "react";
 import "./MembrosAtivos.css";
 import Navbar from "../../../components/Navbar/Navbar";
 import ModalConfirmacao from "../../../components/ModalConfirmacao/ModalConfirmacao";
-import { itensWavepass } from "../../../data/menus";
+import { itensWavepass } from "../../../data/menu";
 
 // fixo por enquanto; depois virá da API
 const adminsIniciais = [
