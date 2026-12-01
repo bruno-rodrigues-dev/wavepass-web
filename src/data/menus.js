@@ -1,5 +1,5 @@
 export const itensCliente = [
-    { to: "/carrinho", icone: "fi-rr-shopping-cart", rotulo: "Carrinho" },
+    { to: "/home", icone: "fi-rr-home", rotulo: "Página inicial" },
 ];
 
 export const itensWavepass = [

@@ -1,0 +1,25 @@
+.meus-eventos {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+}
+
+.meus-eventos-titulo {
+    margin-bottom: 40px;
+    font-family: var(--fonte-destaque);
+    font-size: 20px;
+    font-weight: 400;
+    color: #171717;
+}
+
+.meus-eventos-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 28px 24px;
+}
+
+.meus-eventos-vazio {
+    font-family: var(--fonte-corpo);
+    font-size: 14px;
+    color: #555555;
+}

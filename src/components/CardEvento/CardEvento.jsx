@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import "./CardEvento.css";
 
-function CardEvento({ evento }) {
+function CardEvento({ evento, resumido = false }) {
     const data = new Date(evento.data).toLocaleDateString("pt-BR");
 
     return (
@@ -10,10 +10,15 @@ function CardEvento({ evento }) {
 
             <div className="card-evento-info">
                 <h3 className="card-evento-titulo">{evento.titulo}</h3>
-                <p className="card-evento-local">
-                    {evento.cidade} - {evento.estado}
-                </p>
-                <p className="card-evento-data">{data}</p>
+
+                {!resumido && (
+                    <>
+                        <p className="card-evento-local">
+                            {evento.cidade} - {evento.estado}
+                        </p>
+                        <p className="card-evento-data">{data}</p>
+                    </>
+                )}
             </div>
         </Link>
     );
