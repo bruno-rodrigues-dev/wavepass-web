@@ -34,8 +34,14 @@
     background-color: #1a2a52;
 }
 
+.novo-evento-botao:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 .secao {
-    min-height: 640px;
+    min-height: 300px;
+    margin-bottom: 32px;
     padding: 28px 40px 48px;
     background-color: #f7f7f7;
     border: 1px solid #171717;
@@ -67,6 +73,9 @@
 }
 
 .campo input[type="text"],
+.campo input[type="url"],
+.campo input[type="number"],
+.campo input[type="datetime-local"],
 .campo select {
     width: 100%;
     padding: 15px 16px;
@@ -77,7 +86,8 @@
     color: #171717;
 }
 
-.campo input::placeholder {
+.campo input::placeholder,
+.campo textarea::placeholder {
     color: #9a9a9a;
 }
 
@@ -93,28 +103,9 @@
     margin-top: 8px;
 }
 
-.envio-imagem {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 380px;
-    height: 190px;
-    border: 1px dashed #555555;
-    font-size: 30px;
-    color: #171717;
-    cursor: pointer;
-    overflow: hidden;
-}
-
-.envio-imagem img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
 .campo textarea {
     width: 100%;
-    min-height: 180px;
+    min-height: 140px;
     padding: 15px 16px;
     background-color: #ececec;
     border: none;
@@ -122,10 +113,6 @@
     font-size: 14px;
     color: #171717;
     resize: vertical;
-}
-
-.campo textarea::placeholder {
-    color: #9a9a9a;
 }
 
 .campo textarea:focus {
@@ -136,6 +123,20 @@
     align-self: flex-end;
     font-size: 12px;
     color: #666666;
+}
+
+.previa-imagem {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.previa-imagem img {
+    width: 380px;
+    height: 190px;
+    object-fit: cover;
+    border: 1px solid #171717;
 }
 
 .datas-nova {
@@ -203,4 +204,89 @@
 .campo-erro {
     font-size: 12px;
     color: #b92b27;
+}
+
+.campo input[type="color"] {
+    width: 100px;
+    height: 48px;
+    padding: 4px;
+    background-color: #ececec;
+    border: 1px solid #171717;
+    cursor: pointer;
+}
+
+.lista-setores {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.setor-item {
+    padding: 20px;
+    background-color: #ffffff;
+    border: 1px solid #171717;
+}
+
+.setor-titulo {
+    margin-bottom: 16px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.setor-campos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.setor-remover {
+    margin-top: 12px;
+    padding: 8px 16px;
+    background-color: #ffffff;
+    border: 1px solid #b92b27;
+    border-radius: 3px;
+    color: #b92b27;
+    font-family: var(--fonte-corpo);
+    cursor: pointer;
+}
+
+.setor-remover:hover {
+    background-color: #b92b27;
+    color: #ffffff;
+}
+
+.setor-adicionar {
+    padding: 12px 20px;
+    background-color: #ffffff;
+    border: 1px solid #253b70;
+    border-radius: 3px;
+    color: #253b70;
+    font-family: var(--fonte-corpo);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.setor-adicionar:hover {
+    background-color: #253b70;
+    color: #ffffff;
+}
+
+.novo-evento-final {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 32px;
+}
+
+.mensagem-sucesso {
+    margin-bottom: 20px;
+    color: #26733d;
+    font-size: 14px;
+    font-family: var(--fonte-corpo);
+}
+
+.mensagem-erro {
+    margin-bottom: 20px;
+    color: #b92b27;
+    font-size: 14px;
+    font-family: var(--fonte-corpo);
 }

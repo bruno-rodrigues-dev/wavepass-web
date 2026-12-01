@@ -1,10 +1,24 @@
+import { useMemo } from "react";
 import "./MeusEventos.css";
 import Navbar from "../../../components/Navbar/Navbar";
 import CardEvento from "../../../components/CardEvento/CardEvento";
 import { itensAdmin } from "../../../data/menus";
-import { eventos } from "../../../data/eventos";
+import { useFetch } from "../../../hooks/useFetch";
+import { mapearEvento } from "../../../utils/mapearEvento";
 
 export default function MeusEventos() {
+    const { data, error, isLoading } = useFetch({
+        endpoint: "/api/wavepass/evento/meus-eventos",
+        method: "GET",
+        autoFetch: true,
+        auth: true,
+    });
+
+    const eventos = useMemo(
+        () => (data?.content ?? []).map(mapearEvento),
+        [data]
+    );
+
     return (
         <>
             <Navbar itens={itensAdmin} />
@@ -12,14 +26,24 @@ export default function MeusEventos() {
             <main className="meus-eventos">
                 <h1 className="meus-eventos-titulo">Meus Eventos</h1>
 
-                {eventos.length > 0 ? (
+                {isLoading ? (
+                    <p>Carregando eventos...</p>
+                ) : error ? (
+                    <p>Erro ao carregar eventos: {error.message}</p>
+                ) : eventos.length > 0 ? (
                     <div className="meus-eventos-lista">
                         {eventos.map((evento) => (
-                            <CardEvento key={evento.id} evento={evento} resumido />
+                            <CardEvento
+                                key={evento.id}
+                                evento={evento}
+                                resumido
+                            />
                         ))}
                     </div>
                 ) : (
-                    <p className="meus-eventos-vazio">Você ainda não cadastrou eventos.</p>
+                    <p className="meus-eventos-vazio">
+                        Você ainda não cadastrou eventos.
+                    </p>
                 )}
             </main>
         </>

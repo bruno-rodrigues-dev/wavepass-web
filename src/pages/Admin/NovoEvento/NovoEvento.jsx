@@ -1,38 +1,91 @@
-import { useState, useEffect } from "react";
+
+import { useState } from "react";
 import "./NovoEvento.css";
 import Navbar from "../../../components/Navbar/Navbar";
 import { itensAdmin } from "../../../data/menus";
-import { categorias } from "../../../data/categorias";
+import { useFetch } from "../../../hooks/useFetch";
 
-// lista provisória; combinar com o back (campo "genero")
-const assuntos = ["Musical", "Show", "Comédia", "Festival", "Exposição", "Esporte", "Gastronomia"];
+const assuntos = [
+    "Musical",
+    "Show",
+    "Comédia",
+    "Festival",
+    "Exposição",
+    "Gastronomia",
+];
+
+const categorias = [
+    { valor: "SHOW", nome: "Shows" },
+    { valor: "TEATRO", nome: "Teatro" },
+    { valor: "FESTA", nome: "Festas" },
+    { valor: "EXPOSICAO", nome: "Exposições" },
+    { valor: "FILMES", nome: "Filmes / Cinema" },
+    { valor: "GASTRONOMIA", nome: "Gastronomia" },
+    { valor: "GAMES", nome: "Games" },
+    { valor: "OUTROS", nome: "Outros" },
+];
+
+const tiposSetor = [
+    { valor: "PISTA", nome: "Pista" },
+    { valor: "VIP", nome: "VIP" },
+    { valor: "CAMAROTE", nome: "Camarote" },
+    { valor: "ARQUIBANCADA", nome: "Arquibancada" },
+    { valor: "FRISA", nome: "Frisa" },
+    { valor: "INGRESSO_GERAL", nome: "Ingresso geral" },
+];
+
+const estados = [
+    "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES",
+    "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR",
+    "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC",
+    "SE", "SP", "TO",
+];
 
 const LIMITE_DESCRICAO = 1000;
 
 function formatarSessao(valor) {
-    return new Date(valor).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+    return new Date(valor).toLocaleString("pt-BR", {
+        dateStyle: "short",
+        timeStyle: "short",
+    });
 }
 
 export default function NovoEvento() {
     const [nome, setNome] = useState("");
-    const [imagem, setImagem] = useState(null);
-    const [previa, setPrevia] = useState("");
     const [assunto, setAssunto] = useState("");
     const [categoria, setCategoria] = useState("");
-    const [descricao, setDescricao] = useState("");
+    const [faixaEtaria, setFaixaEtaria] = useState(0);
+
+    const [imagemCard, setImagemCard] = useState("");
+    const [imagemBanner, setImagemBanner] = useState("");
+
+    const [local, setLocal] = useState("");
+    const [cidade, setCidade] = useState("");
+    const [estado, setEstado] = useState("");
+
+    const [descricaoCurta, setDescricaoCurta] = useState("");
+    const [descricaoCompleta, setDescricaoCompleta] = useState("");
+
+    const [precoMinimo, setPrecoMinimo] = useState("");
+    const [corTema, setCorTema] = useState("#253b70");
+
     const [datas, setDatas] = useState([]);
     const [novaData, setNovaData] = useState("");
     const [erroData, setErroData] = useState("");
 
-    useEffect(() => {
-        if (!imagem) {
-            setPrevia("");
-            return;
-        }
-        const url = URL.createObjectURL(imagem);
-        setPrevia(url);
-        return () => URL.revokeObjectURL(url);
-    }, [imagem]);
+    const [setores, setSetores] = useState([
+        { id: 1, tipo: "", preco: "" },
+    ]);
+
+    const [mensagem, setMensagem] = useState("");
+    const [tipoMensagem, setTipoMensagem] = useState("");
+
+    const { refetch, isLoading } = useFetch({
+        endpoint: "/api/wavepass/evento",
+        method: "POST",
+        autoFetch: false,
+        auth: true,
+    });
 
     function adicionarData() {
         if (!novaData) return;
@@ -47,33 +100,105 @@ export default function NovoEvento() {
             return;
         }
 
-        setDatas([...datas, novaData].sort());
+        setDatas((atual) => [...atual, novaData].sort());
         setNovaData("");
         setErroData("");
     }
 
     function removerData(data) {
-        setDatas(datas.filter((item) => item !== data));
+        setDatas((atual) => atual.filter((item) => item !== data));
     }
 
-    function handleSubmit(e) {
+    function adicionarSetor() {
+        setSetores((atual) => [
+            ...atual,
+            {
+                id: Date.now(),
+                tipo: "",
+                preco: "",
+            },
+        ]);
+    }
+
+    function atualizarSetor(id, campo, valor) {
+        setSetores((atual) =>
+            atual.map((setor) =>
+                setor.id === id
+                    ? { ...setor, [campo]: valor }
+                    : setor
+            )
+        );
+    }
+
+    function removerSetor(id) {
+        setSetores((atual) => atual.filter((setor) => setor.id !== id));
+    }
+
+    async function handleSubmit(e) {
         e.preventDefault();
+
+        setMensagem("");
+        setTipoMensagem("");
 
         if (datas.length === 0) {
             setErroData("Adicione pelo menos uma data para o evento.");
             return;
         }
 
-        const novoEvento = {
+        setErroData("");
+
+        if (setores.length === 0) {
+            setMensagem("Adicione pelo menos um setor ao evento.");
+            setTipoMensagem("erro");
+            return;
+        }
+
+        const setorInvalido = setores.some(
+            (setor) =>
+                !setor.tipo ||
+                !setor.preco ||
+                Number(setor.preco) <= 0
+        );
+
+        if (setorInvalido) {
+            setMensagem("Preencha o tipo e o preço de todos os setores.");
+            setTipoMensagem("erro");
+            return;
+        }
+
+        const evento = {
             nome,
-            imagem,
             genero: assunto,
             categoria,
-            descricaoCompleta: descricao,
-            datas,
+            faixaEtaria: Number(faixaEtaria),
+            datas: datas.map((data) => `${data}:00`),
+            local,
+            cidade,
+            estado,
+            precoMinimo: Number(precoMinimo),
+            corTema,
+            imagemBanner,
+            imagemCard,
+            descricaoCurta,
+            descricaoCompleta,
+            setores: setores.map((setor) => ({
+                tipo: setor.tipo,
+                preco: Number(setor.preco),
+            })),
         };
-        console.log(novoEvento);
-        // TODO: enviar para a API quando as demais informações existirem
+
+        const { data, error, aborted } = await refetch(evento);
+
+        if (aborted) return;
+
+        if (error) {
+            setMensagem(error.message || "Não foi possível cadastrar o evento.");
+            setTipoMensagem("erro");
+            return;
+        }
+
+        setMensagem(data?.mensagem || "Evento cadastrado com sucesso!");
+        setTipoMensagem("sucesso");
     }
 
     return (
@@ -82,14 +207,39 @@ export default function NovoEvento() {
 
             <main className="novo-evento">
                 <form onSubmit={handleSubmit}>
+
                     <div className="novo-evento-topo">
-                        <h1 className="novo-evento-titulo">Cadastro de Eventos</h1>
-                        <button type="submit" className="novo-evento-botao">Cadastrar evento</button>
+                        <h1 className="novo-evento-titulo">
+                            Cadastro de Eventos
+                        </h1>
+
+                        <button
+                            type="submit"
+                            className="novo-evento-botao"
+                            disabled={isLoading}
+                        >
+                            {isLoading ? "Cadastrando..." : "Cadastrar evento"}
+                        </button>
                     </div>
 
+                    {mensagem && (
+                        <p className={
+                            tipoMensagem === "sucesso"
+                                ? "mensagem-sucesso"
+                                : "mensagem-erro"
+                        }>
+                            {mensagem}
+                        </p>
+                    )}
+
                     <section className="secao">
-                        <h2 className="secao-titulo">1. Informações básicas</h2>
-                        <p className="secao-descricao">Adicione as principais informações do evento.</p>
+                        <h2 className="secao-titulo">
+                            1. Informações básicas
+                        </h2>
+
+                        <p className="secao-descricao">
+                            Adicione as principais informações do evento.
+                        </p>
 
                         <div className="campo">
                             <label htmlFor="nome">Nome do evento</label>
@@ -103,25 +253,6 @@ export default function NovoEvento() {
                             />
                         </div>
 
-                        <div className="campo">
-                            <span className="campo-rotulo">Imagem de divulgação</span>
-                            <label className="envio-imagem" htmlFor="imagem">
-                                {previa ? (
-                                    <img src={previa} alt="Prévia da imagem" />
-                                ) : (
-                                    <i className="fi fi-rr-picture"></i>
-                                )}
-                            </label>
-                            <input
-                                id="imagem"
-                                type="file"
-                                accept="image/*"
-                                hidden
-                                onChange={(e) => setImagem(e.target.files[0] ?? null)}
-                            />
-                        </div>
-
-                        <p className="campo-rotulo">Classifique o seu evento</p>
                         <div className="campos-duplos">
                             <div className="campo">
                                 <label htmlFor="assunto">Assunto</label>
@@ -131,9 +262,14 @@ export default function NovoEvento() {
                                     onChange={(e) => setAssunto(e.target.value)}
                                     required
                                 >
-                                    <option value="" disabled>Selecione uma opção</option>
+                                    <option value="" disabled>
+                                        Selecione uma opção
+                                    </option>
+
                                     {assuntos.map((item) => (
-                                        <option key={item} value={item}>{item}</option>
+                                        <option key={item} value={item}>
+                                            {item}
+                                        </option>
                                     ))}
                                 </select>
                             </div>
@@ -146,31 +282,189 @@ export default function NovoEvento() {
                                     onChange={(e) => setCategoria(e.target.value)}
                                     required
                                 >
-                                    <option value="" disabled>Selecione uma opção</option>
+                                    <option value="" disabled>
+                                        Selecione uma opção
+                                    </option>
+
                                     {categorias.map((item) => (
-                                        <option key={item.id} value={item.nome}>{item.nome}</option>
+                                        <option key={item.valor} value={item.valor}>
+                                            {item.nome}
+                                        </option>
                                     ))}
                                 </select>
                             </div>
                         </div>
 
                         <div className="campo">
-                            <label htmlFor="descricao">Descrição do evento</label>
-                            <textarea
-                                id="descricao"
-                                placeholder="Conte os detalhes do evento"
-                                maxLength={LIMITE_DESCRICAO}
-                                value={descricao}
-                                onChange={(e) => setDescricao(e.target.value)}
+                            <label htmlFor="faixaEtaria">
+                                Classificação indicativa (idade mínima)
+                            </label>
+
+                            <input
+                                id="faixaEtaria"
+                                type="number"
+                                min="0"
+                                value={faixaEtaria}
+                                onChange={(e) => setFaixaEtaria(e.target.value)}
                                 required
                             />
-                            <span className="contador">
-                                {descricao.length}/{LIMITE_DESCRICAO}
-                            </span>
                         </div>
 
                         <div className="campo">
-                            <label htmlFor="nova-data">Datas do evento</label>
+                            <label htmlFor="descricaoCurta">
+                                Descrição curta
+                            </label>
+
+                            <textarea
+                                id="descricaoCurta"
+                                placeholder="Resumo do evento"
+                                value={descricaoCurta}
+                                onChange={(e) => setDescricaoCurta(e.target.value)}
+                                required
+                            />
+                        </div>
+
+                        <div className="campo">
+                            <label htmlFor="descricaoCompleta">
+                                Descrição completa
+                            </label>
+
+                            <textarea
+                                id="descricaoCompleta"
+                                placeholder="Conte todos os detalhes do evento"
+                                maxLength={LIMITE_DESCRICAO}
+                                value={descricaoCompleta}
+                                onChange={(e) => setDescricaoCompleta(e.target.value)}
+                                required
+                            />
+
+                            <span className="contador">
+                                {descricaoCompleta.length}/{LIMITE_DESCRICAO}
+                            </span>
+                        </div>
+                    </section>
+
+                    {/* IMAGENS E LOCALIZAÇÃO */}
+
+                    <section className="secao">
+                        <h2 className="secao-titulo">
+                            2. Imagens e localização
+                        </h2>
+
+                        <p className="secao-descricao">
+                            Informe os links das imagens e o endereço do evento.
+                        </p>
+
+                        <div className="campo">
+                            <label htmlFor="imagemCard">
+                                Link da imagem do card
+                            </label>
+
+                            <input
+                                id="imagemCard"
+                                type="url"
+                                placeholder="https://..."
+                                value={imagemCard}
+                                onChange={(e) => setImagemCard(e.target.value)}
+                                required
+                            />
+
+                            {imagemCard && (
+                                <div className="previa-imagem">
+                                    <img
+                                        src={imagemCard}
+                                        alt="Prévia da imagem do card"
+                                    />
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="campo">
+                            <label htmlFor="imagemBanner">
+                                Link da imagem do banner
+                            </label>
+
+                            <input
+                                id="imagemBanner"
+                                type="url"
+                                placeholder="https://..."
+                                value={imagemBanner}
+                                onChange={(e) => setImagemBanner(e.target.value)}
+                                required
+                            />
+
+                            {imagemBanner && (
+                                <div className="previa-imagem">
+                                    <img
+                                        src={imagemBanner}
+                                        alt="Prévia da imagem do banner"
+                                    />
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="campo">
+                            <label htmlFor="local">Local do evento</label>
+                            <input
+                                id="local"
+                                type="text"
+                                placeholder="Nome do espaço ou estabelecimento"
+                                value={local}
+                                onChange={(e) => setLocal(e.target.value)}
+                                required
+                            />
+                        </div>
+
+                        <div className="campos-duplos">
+                            <div className="campo">
+                                <label htmlFor="cidade">Cidade</label>
+                                <input
+                                    id="cidade"
+                                    type="text"
+                                    placeholder="Cidade"
+                                    value={cidade}
+                                    onChange={(e) => setCidade(e.target.value)}
+                                    required
+                                />
+                            </div>
+
+                            <div className="campo">
+                                <label htmlFor="estado">Estado</label>
+                                <select
+                                    id="estado"
+                                    value={estado}
+                                    onChange={(e) => setEstado(e.target.value)}
+                                    required
+                                >
+                                    <option value="" disabled>
+                                        Selecione o estado
+                                    </option>
+
+                                    {estados.map((uf) => (
+                                        <option key={uf} value={uf}>
+                                            {uf}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* DATAS, VALORES E SETORES */}
+
+                    <section className="secao">
+                        <h2 className="secao-titulo">
+                            3. Datas, valores e setores
+                        </h2>
+
+                        <p className="secao-descricao">
+                            Defina as datas, os preços e os setores disponíveis.
+                        </p>
+
+                        <div className="campo">
+                            <label htmlFor="nova-data">
+                                Datas e horários do evento
+                            </label>
 
                             <div className="datas-nova">
                                 <input
@@ -185,18 +479,26 @@ export default function NovoEvento() {
                                         }
                                     }}
                                 />
-                                <button type="button" className="datas-adicionar" onClick={adicionarData}>
+
+                                <button
+                                    type="button"
+                                    className="datas-adicionar"
+                                    onClick={adicionarData}
+                                >
                                     Adicionar
                                 </button>
                             </div>
 
-                            {erroData && <p className="campo-erro">{erroData}</p>}
+                            {erroData && (
+                                <p className="campo-erro">{erroData}</p>
+                            )}
 
                             {datas.length > 0 && (
                                 <ul className="datas-lista">
                                     {datas.map((data) => (
                                         <li key={data} className="datas-item">
                                             {formatarSessao(data)}
+
                                             <button
                                                 type="button"
                                                 className="datas-remover"
@@ -210,7 +512,137 @@ export default function NovoEvento() {
                                 </ul>
                             )}
                         </div>
+
+                        <div className="campos-duplos">
+                            <div className="campo">
+                                <label htmlFor="precoMinimo">
+                                    Preço mínimo do evento (R$)
+                                </label>
+
+                                <input
+                                    id="precoMinimo"
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    placeholder="0,00"
+                                    value={precoMinimo}
+                                    onChange={(e) => setPrecoMinimo(e.target.value)}
+                                    required
+                                />
+                            </div>
+
+                            <div className="campo">
+                                <label htmlFor="corTema">Cor do tema</label>
+
+                                <input
+                                    id="corTema"
+                                    type="color"
+                                    value={corTema}
+                                    onChange={(e) => setCorTema(e.target.value)}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="campo">
+                            <label>Setores do evento</label>
+
+                            <div className="lista-setores">
+                                {setores.map((setor, index) => (
+                                    <div className="setor-item" key={setor.id}>
+                                        <h3 className="setor-titulo">
+                                            Setor {index + 1}
+                                        </h3>
+
+                                        <div className="setor-campos">
+                                            <div className="campo">
+                                                <label htmlFor={`tipo-${setor.id}`}>
+                                                    Tipo do setor
+                                                </label>
+
+                                                <select
+                                                    id={`tipo-${setor.id}`}
+                                                    value={setor.tipo}
+                                                    onChange={(e) =>
+                                                        atualizarSetor(
+                                                            setor.id,
+                                                            "tipo",
+                                                            e.target.value
+                                                        )
+                                                    }
+                                                    required
+                                                >
+                                                    <option value="" disabled>
+                                                        Selecione o setor
+                                                    </option>
+
+                                                    {tiposSetor.map((tipo) => (
+                                                        <option
+                                                            key={tipo.valor}
+                                                            value={tipo.valor}
+                                                        >
+                                                            {tipo.nome}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </div>
+
+                                            <div className="campo">
+                                                <label htmlFor={`preco-${setor.id}`}>
+                                                    Preço (R$)
+                                                </label>
+
+                                                <input
+                                                    id={`preco-${setor.id}`}
+                                                    type="number"
+                                                    min="0.01"
+                                                    step="0.01"
+                                                    placeholder="Ex.: 50,00"
+                                                    value={setor.preco}
+                                                    onChange={(e) =>
+                                                        atualizarSetor(
+                                                            setor.id,
+                                                            "preco",
+                                                            e.target.value
+                                                        )
+                                                    }
+                                                    required
+                                                />
+                                            </div>
+                                        </div>
+
+                                        {setores.length > 1 && (
+                                            <button
+                                                type="button"
+                                                className="setor-remover"
+                                                onClick={() => removerSetor(setor.id)}
+                                            >
+                                                Remover setor
+                                            </button>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <button
+                            type="button"
+                            className="setor-adicionar"
+                            onClick={adicionarSetor}
+                        >
+                            + Adicionar setor
+                        </button>
                     </section>
+
+                    <div className="novo-evento-final">
+                        <button
+                            type="submit"
+                            className="novo-evento-botao"
+                            disabled={isLoading}
+                        >
+                            {isLoading ? "Cadastrando..." : "Cadastrar evento"}
+                        </button>
+                    </div>
+
                 </form>
             </main>
         </>
