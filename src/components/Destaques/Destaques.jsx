@@ -4,10 +4,9 @@ import { Autoplay } from "swiper/modules";
 import "swiper/css";
 import "./Destaques.css";
 
-import { eventos } from "../../data/eventos";
 import { formatarData } from "../../utils/formatarData";
 
-function Destaques() {
+function Destaques({ eventos = [] }) {
     const [ativo, setAtivo] = useState(0);
     const [swiper, setSwiper] = useState(null);
 
@@ -20,7 +19,7 @@ function Destaques() {
                 className="destaques-carrossel"
                 slidesPerView={1.6}
                 centeredSlides
-                loop
+                loop={eventos.length > 1}
                 spaceBetween={-120}
                 autoplay={{ delay: 4000, disableOnInteraction: false }}
                 onSwiper={setSwiper}
@@ -33,30 +32,34 @@ function Destaques() {
                 ))}
             </Swiper>
 
-            <div className="destaques-pontos">
-                {eventos.map((item, i) => (
-                    <button
-                        key={item.id}
-                        type="button"
-                        className={i === ativo ? "destaques-ponto ativo" : "destaques-ponto"}
-                        onClick={() => swiper?.slideToLoop(i)}
-                        aria-label={`Ir para ${item.titulo}`}
-                    />
-                ))}
-            </div>
+            {evento && (
+                <>
+                    <div className="destaques-pontos">
+                        {eventos.map((item, i) => (
+                            <button
+                                key={item.id}
+                                type="button"
+                                className={i === ativo ? "destaques-ponto ativo" : "destaques-ponto"}
+                                onClick={() => (eventos.length > 1 ? swiper?.slideToLoop(i) : swiper?.slideTo(i))}
+                                aria-label={`Ir para ${item.titulo}`}
+                            />
+                        ))}
+                    </div>
 
-            <h2 className="destaques-titulo">{evento.titulo}</h2>
+                    <h2 className="destaques-titulo">{evento.titulo}</h2>
 
-            <div className="destaques-info">
-                <span>
-                    <i className="fi fi-rr-marker"></i>
-                    {evento.cidade} - {evento.estado}
-                </span>
-                <span>
-                    <i className="fi fi-rr-calendar"></i>
-                    {formatarData(evento.data)}
-                </span>
-            </div>
+                    <div className="destaques-info">
+                        <span>
+                            <i className="fi fi-rr-marker"></i>
+                            {evento.cidade} - {evento.estado}
+                        </span>
+                        <span>
+                            <i className="fi fi-rr-calendar"></i>
+                            {evento.data && formatarData(evento.data)}
+                        </span>
+                    </div>
+                </>
+            )}
         </section>
     );
 }

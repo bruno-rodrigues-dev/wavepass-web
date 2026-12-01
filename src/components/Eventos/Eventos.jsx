@@ -2,22 +2,19 @@ import { useState } from "react";
 import "./Eventos.css";
 import CardEvento from "../CardEvento/CardEvento";
 import FiltroValor from "../FiltroValor/FiltroValor";
-import { eventos } from "../../data/eventos";
 import { normalizarTexto } from "../../utils/normalizarTexto";
 
-function Eventos({ categoria }) {
+function Eventos({ eventos = [] }) {
     const [faixa, setFaixa] = useState(null);
     const [local, setLocal] = useState("");
 
     const eventosFiltrados = eventos.filter((evento) => {
-        const passaCategoria = !categoria || evento.categoria === categoria;
-
         const passaValor = !faixa || (evento.preco >= faixa.min && evento.preco < faixa.max);
 
         const textoLocal = `${evento.local} ${evento.cidade} ${evento.estado}`;
         const passaLocal = normalizarTexto(textoLocal).includes(normalizarTexto(local));
 
-        return passaCategoria && passaValor && passaLocal;
+        return passaValor && passaLocal;
     });
 
     return (
