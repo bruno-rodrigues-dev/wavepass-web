@@ -13,6 +13,7 @@
 
 .titulo{
     font-family: var(--fonte-destaque);
+        font-weight: 400;
 }
 
 .formContainer{

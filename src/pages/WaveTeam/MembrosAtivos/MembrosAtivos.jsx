@@ -1,25 +1,65 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./MembrosAtivos.css";
 import Navbar from "../../../components/Navbar/Navbar";
 import ModalConfirmacao from "../../../components/ModalConfirmacao/ModalConfirmacao";
 import { itensWavepass } from "../../../data/menus";
-
-// fixo por enquanto; depois virá da API
-const adminsIniciais = [
-    { id: 1, nome: "Administrador n1", email: "administrador.numero1@email.com", telefone: "(11) 9 1234 - 5678", eventos: 20 },
-    { id: 2, nome: "Administrador n2", email: "administrador.numero2@email.com", telefone: "(11) 9 1234 - 5678", eventos: 12 },
-    { id: 3, nome: "Administrador n3", email: "administrador.numero3@email.com", telefone: "(11) 9 1234 - 5678", eventos: 8 },
-    { id: 4, nome: "Administrador n4", email: "administrador.numero4@email.com", telefone: "(11) 9 1234 - 5678", eventos: 3 },
-];
+import { useFetch } from "../../../hooks/useFetch";
 
 export default function MembrosAtivos() {
-    const [admins, setAdmins] = useState(adminsIniciais);
+    const [admins, setAdmins] = useState([]);
     const [paraExcluir, setParaExcluir] = useState(null);
+    const [mensagem, setMensagem] = useState("");
 
-    function confirmarExclusao() {
-        // TODO: chamar DELETE na API quando a rota estiver liberada
-        setAdmins((atual) => atual.filter((admin) => admin.id !== paraExcluir.id));
-        setParaExcluir(null);
+    const {
+        data,
+        error,
+        isLoading,
+        refetch
+    } = useFetch({
+        endpoint: "/api/wavepass/usuario",
+        method: "GET",
+        autoFetch: true,
+        auth: true,
+    });
+
+    // Atualiza a lista quando os dados chegam da API
+    useEffect(() => {
+        if (data) {
+            const administradores = data.filter(
+                (usuario) => usuario.perfil === "ADMIN"
+            );
+
+            setAdmins(administradores);
+        }
+    }, [data]);
+
+    async function confirmarExclusao() {
+        if (!paraExcluir) return;
+
+        try {
+            const resultado = await fetch(
+                `${import.meta.env.VITE_API_URL}/api/wavepass/usuario/${paraExcluir.id}`,
+                {
+                    method: "DELETE",
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+
+            if (!resultado.ok) {
+                throw new Error("Não foi possível excluir o administrador.");
+            }
+
+            setMensagem("Administrador excluído com sucesso!");
+            setParaExcluir(null);
+
+            // Atualiza a lista com os dados do backend
+            await refetch();
+
+        } catch (error) {
+            setMensagem(error.message || "Erro ao excluir administrador.");
+        }
     }
 
     return (
@@ -29,14 +69,20 @@ export default function MembrosAtivos() {
             <main className="membros">
                 <h1 className="membros-titulo">Parceiros cadastrados</h1>
 
-                {admins.length > 0 ? (
+                {mensagem && <p>{mensagem}</p>}
+
+                {isLoading ? (
+                    <p>Carregando parceiros...</p>
+                ) : error ? (
+                    <p>Erro ao carregar parceiros: {error.message}</p>
+                ) : admins.length > 0 ? (
                     <div className="membros-lista">
                         {admins.map((admin) => (
                             <article key={admin.id} className="card-admin">
-                                <h2>{admin.nome}</h2>
+                                <h2>{admin.nomeEmpresa || admin.nome}</h2>
+                                <p>Responsável: {admin.nome}</p>
                                 <p>E-mail: {admin.email}</p>
-                                <p>Tel: {admin.telefone}</p>
-                                <p>Eventos cadastrados: {admin.eventos}</p>
+                                <p>Tel: {admin.telefone || "Não informado"}</p>
 
                                 <button
                                     type="button"
@@ -50,7 +96,9 @@ export default function MembrosAtivos() {
                         ))}
                     </div>
                 ) : (
-                    <p className="membros-vazio">Nenhum administrador cadastrado.</p>
+                    <p className="membros-vazio">
+                        Nenhum administrador cadastrado.
+                    </p>
                 )}
             </main>
 
