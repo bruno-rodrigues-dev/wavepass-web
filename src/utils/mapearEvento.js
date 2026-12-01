@@ -17,8 +17,8 @@ export function mapearEvento(dto) {
     return {
         id: dto.id,
         titulo: dto.nome,
-        imagem: dto.imagemCard ?? dto.imagemBanner,
-        banner: dto.imagemBanner ?? dto.imagemCard,
+        imagem: dto.imagemCard,
+        banner: dto.imagemBanner,
         local: dto.local,
         cidade: dto.cidade,
         estado: dto.estado,
