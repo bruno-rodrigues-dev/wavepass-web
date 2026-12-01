@@ -10,15 +10,10 @@ const Marquee = MarqueeModule.default ?? MarqueeModule;
 
 const categorias = ["Shows", "Festas", "Teatro", "Exposições", "Gastronomia", "Jogos", "Cinema"];
 
-// fixo por enquanto; depois virá da API de login
-const usuario = {
-    nome: "Usuário Santos",
-    email: "usuario.santos@email.com",
-};
-
-function Navbar({ itens = itensCliente }) {
+function Navbar() {
     const [menuAberto, setMenuAberto] = useState(false);
     const areaPerfil = useRef(null);
+    const { user } = useAuth();
 
     useEffect(() => {
         function clicarFora(evento) {
@@ -55,19 +50,25 @@ function Navbar({ itens = itensCliente }) {
                         </Link>
                     ))}
 
-                    <div className="navbar-usuario" ref={areaPerfil}>
-                        <button
-                            type="button"
-                            className="navbar-icone"
-                            aria-label="Perfil"
-                            aria-expanded={menuAberto}
-                            onClick={() => setMenuAberto(!menuAberto)}
-                        >
-                            <i className="fi fi-rr-circle-user"></i>
-                        </button>
+                    {user ? (
+                        <div className="navbar-usuario" ref={areaPerfil}>
+                            <button
+                                type="button"
+                                className="navbar-icone"
+                                aria-label="Perfil"
+                                aria-expanded={menuAberto}
+                                onClick={() => setMenuAberto(!menuAberto)}
+                            >
+                                <i className="fi fi-rr-circle-user"></i>
+                            </button>
 
-                        {menuAberto && <MenuPerfil usuario={usuario} />}
-                    </div>
+                            {menuAberto && <MenuPerfil usuario={user} />}
+                        </div>
+                    ) : (
+                        <Link to="/login" className="navbar-icone" aria-label="Entrar">
+                            <i className="fi fi-rr-circle-user"></i>
+                        </Link>
+                    )}
                 </nav>
             </div>
 
