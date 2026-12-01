@@ -1,0 +1,67 @@
+.membros {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 30px 20px 80px;
+}
+
+.membros-titulo {
+    margin-bottom: 30px;
+    font-family: var(--fonte-destaque);
+    font-size: 14px;
+    font-weight: 700;
+    color: #171717;
+}
+
+.membros-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 32px 40px;
+}
+
+.card-admin {
+    position: relative;
+    min-height: 140px;
+    padding: 20px 22px;
+    background-color: #ffffff;
+    border: 1px solid #171717;
+    box-shadow: 6px 6px 0 #171717;
+    font-family: var(--fonte-corpo);
+    font-size: 13px;
+    line-height: 1.4;
+    color: #171717;
+    transition: outline-color 0.15s;
+    outline: 3px solid transparent;
+}
+
+.card-admin:hover,
+.card-admin:focus-within {
+    outline-color: #2f8cff;
+}
+
+.card-admin h2 {
+    margin-bottom: 4px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.card-admin-excluir {
+    position: absolute;
+    right: 14px;
+    bottom: 12px;
+    display: flex;
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: #171717;
+    cursor: pointer;
+}
+
+.card-admin-excluir:hover {
+    color: #b92b27;
+}
+
+.membros-vazio {
+    font-family: var(--fonte-corpo);
+    font-size: 14px;
+    color: #555555;
+}

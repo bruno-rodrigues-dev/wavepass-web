@@ -5,38 +5,34 @@ import ErrorBoundary from '../components/ErrorBoundary'
 import Erro from "../pages/Erro/Erro"
 import NotFound from "../pages/NotFound/NotFound"
 import Home from "../pages/Home/Home"
-import Evento from "../pages/Evento/Evento"
-import CadastraAdmin from '../pages/Admin/CadastraAdmin/CadastraAdmin'
-import { getAuthToken } from '../utils/authToken'
-import { AuthProvider } from '../contexts/AuthProvider'
-
-function RotasDeVisitante() {
-    return getAuthToken() ? <Navigate to="/home" replace /> : <Outlet />
-}
+import Evento from "../pages/Evento/Evento";
+import CadastraAdmin from "../pages/WaveTeam/CadastraAdmin/CadastraAdmin";
+import MembrosAtivos from "../pages/WaveTeam/MembrosAtivos/MembrosAtivos";
+import MeusEventos from "../pages/Admin/MeusEventos/MeusEventos";
+import NovoEvento from "../pages/Admin/NovoEvento/NovoEvento";
 
 function AppRoutes() {
     return (
         <ErrorBoundary>
-            <AuthProvider>
-                <Routes>
-                    <Route element={<RotasDeVisitante />}>
-                        <Route path="/login" element={<Login />} />
-                        <Route path="/cadastro" element={<Cadastro />} />
-                    </Route>
-                    <Route path="/home" element={<Home />} />
-                    <Route path="/erro" element={<Erro />} />
-                    <Route path="*" element={<NotFound />} />
-                    <Route path="/evento/:id" element={<Evento />} />
+            <Routes>
+                <Route path="/login" element={<Login />} />
+                <Route path="/cadastro" element={<Cadastro />} />
+                <Route path="/home" element={<Home />} />
+                <Route path="/evento/:id" element={<Evento />} />
+                <Route path="/erro" element={<Erro />} />
 
-                    {/* Rotas dos adms */}
-                    <Route path="/waveteam/cadastroDeParceiros" element={<CadastraAdmin />} />
-                </Routes>
-            </AuthProvider>
+                {/* Rotas waveteam */}
+                <Route path="/waveteam/membros" element={<MembrosAtivos />} />
+                <Route path="/waveteam/cadastroDeParceiros" element={<CadastraAdmin />} />
+
+                {/* Rotas admin/promotor */}
+                <Route path="/admin/meus-eventos" element={<MeusEventos />} />
+                <Route path="/admin/novo-evento" element={<NovoEvento />} />
+
+                <Route path="*" element={<NotFound />} />
+            </Routes>
         </ErrorBoundary>
     )
 }
 
 export default AppRoutes
-
-
-

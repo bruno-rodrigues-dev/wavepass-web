@@ -6,9 +6,10 @@ import "react-day-picker/style.css";
 import "./Evento.css";
 import Navbar from "../../components/Navbar/Navbar";
 import NotFound from "../NotFound/NotFound";
-import { eventos } from "../../data/eventos";
 import { formatarDiaMes } from "../../utils/formatarData";
 import { useCorDoEvento } from "../../hooks/useCorDoEvento";
+import { useFetch } from "../../hooks/useFetch";
+import { mapearEvento } from "../../utils/mapearEvento";
 
 function mesmoDia(a, b) {
     return a.toDateString() === b.toDateString();
@@ -18,10 +19,26 @@ function Evento() {
     const { id } = useParams();
     const [diaSelecionado, setDiaSelecionado] = useState(undefined);
 
-    const evento = eventos.find((item) => String(item.id) === id);
+    const { data, error, isLoading } = useFetch({
+        endpoint: `/api/wavepass/evento/${id}`,
+        method: "GET",
+        autoFetch: Boolean(id),
+        auth: false,
+    });
+
+    const evento = data ? mapearEvento(data) : null;
     const cor = useCorDoEvento(evento?.imagem);
 
-    if (!evento) return <NotFound />;
+    if (isLoading) {
+        return (
+            <>
+                <Navbar />
+                <main className="evento">Carregando evento...</main>
+            </>
+        );
+    }
+
+    if (error || !evento) return <NotFound />;
 
     const sessoes = evento.sessoes ?? [];
     const diasComSessao = sessoes.map((sessao) => new Date(sessao.data));
@@ -41,7 +58,7 @@ function Evento() {
                 }}
             >
                 
-                <img src={evento.imagem} alt={evento.titulo} className="evento-banner" />
+                <img src={evento.banner} alt={evento.titulo} className="evento-banner" />
 
                 <h1 className="evento-titulo">{evento.titulo}</h1>
                 <p className="evento-local">
