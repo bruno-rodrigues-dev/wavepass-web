@@ -5,6 +5,7 @@ import "./Navbar.css";
 import logo from "../../assets/images/logo.png";
 import MenuPerfil from "../MenuPerfil/MenuPerfil";
 import { itensCliente } from "../../data/menus";
+import { useAuth } from "../../contexts/useAuth";
 
 const Marquee = MarqueeModule.default ?? MarqueeModule;
 
@@ -43,7 +44,7 @@ function Navbar() {
                 </Link>
 
                 <nav className="navbar-links">
-                    {itens.map((item) => (
+                    {itensCliente.map((item) => (
                         <Link key={item.to} to={item.to} className="navbar-link">
                             <i className={`fi ${item.icone}`}></i>
                             {item.rotulo}
