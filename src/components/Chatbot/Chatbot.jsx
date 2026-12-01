@@ -25,6 +25,8 @@ function Chatbot() {
     const [enviando, setEnviando] = useState(false);
     const fimDaLista = useRef(null);
 
+    let historico = [];
+
     useEffect(() => {
         fimDaLista.current?.scrollIntoView({ behavior: "smooth" });
     }, [mensagens, enviando, aberto]);
