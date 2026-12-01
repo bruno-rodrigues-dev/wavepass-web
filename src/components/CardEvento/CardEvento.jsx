@@ -2,8 +2,8 @@ import { Link } from "react-router-dom";
 import "./CardEvento.css";
 
 function CardEvento({ evento, resumido = false }) {
-    const data = new Date(evento.data).toLocaleDateString("pt-BR");
-
+    const data = evento.data ? new Date(evento.data).toLocaleDateString("pt-BR") : "";
+    
     return (
         <Link to={`/evento/${evento.id}`} className="card-evento">
             <img src={evento.imagem} alt="" className="card-evento-imagem" />
