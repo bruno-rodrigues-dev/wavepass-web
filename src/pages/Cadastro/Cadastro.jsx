@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./Cadastro.css";
-import { cadastrarUsuario } from "../../services/usuarioService";
+import { useFetch } from "../../hooks/useFetch";
 
 function Cadastro () {
+    const navigate = useNavigate();
 
     const [nome, setNome] = useState("");
     const [email, setEmail] = useState("");
@@ -13,38 +14,34 @@ function Cadastro () {
     const [telefone, setTelefone] = useState("");
     const [dataNascimento, setDataNascimento] = useState("");
     const [mensagem, setMensagem] = useState("");
+    const { refetch, error, isLoading } = useFetch({
+        endpoint: "/api/wavepass/usuario/registerClient",
+        method: "POST",
+        autoFetch: false,
+        auth: false,
+    });
 
     async function cadastrar(e) {
-    e.preventDefault();
+        e.preventDefault();
 
         if (senha !== confirmarSenha) {
             setMensagem("As senhas não coincidem.");
             return;
         }
 
-        try {
-            const dados = await cadastrarUsuario({
+        setMensagem("");
+
+        const { error, aborted } = await refetch({
             nome,
             email,
             cpf: cpf.replace(/\D/g, ""),
             senha,
             telefone,
             dataNascimento
-            });
+        });
+        if (error || aborted) return;
 
-            setMensagem("Cadastro realizado com sucesso!");
-
-            setNome("");
-            setEmail("");
-            setCpf("");
-            setSenha("");
-            setConfirmarSenha("");
-            setTelefone("");
-            setDataNascimento("");
-
-        } catch (erro) {
-            setMensagem(erro.message);
-        }
+        navigate("/login", { replace: true, state: { cadastroConcluido: true } });
     }
 
     return(
@@ -135,10 +132,10 @@ function Cadastro () {
                     />
                 </div>
 
-                {mensagem && <p>{mensagem}</p>}
+                {(mensagem || error) && <p>{mensagem || error.message}</p>}
 
-                <button type="submit" className="botao-entrar">
-                    Cadastrar
+                <button type="submit" className="botao-entrar" disabled={isLoading}>
+                    {isLoading ? "Cadastrando..." : "Cadastrar"}
                 </button>
 
                 <Link to="/Login" className="login">Já tenho conta!</Link>

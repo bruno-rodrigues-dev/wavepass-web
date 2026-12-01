@@ -1,12 +1,14 @@
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../contexts/useAuth";
 import "./MenuPerfil.css";
 
 function MenuPerfil({ usuario }) {
     const navigate = useNavigate();
+    const { logout } = useAuth();
 
     function sair() {
-        // futuramente: limpar o token de login aqui
-        navigate("/login");
+        logout();
+        navigate("/login", { replace: true });
     }
 
     return (
@@ -14,7 +16,7 @@ function MenuPerfil({ usuario }) {
             <div className="menu-perfil-usuario">
                 <i className="fi fi-rr-circle-user menu-perfil-avatar"></i>
                 <div>
-                    <p className="menu-perfil-nome">{usuario.nome}</p>
+                    <p className="menu-perfil-nome">{usuario.nome || "Minha conta"}</p>
                     <p className="menu-perfil-email">{usuario.email}</p>
                 </div>
             </div>
