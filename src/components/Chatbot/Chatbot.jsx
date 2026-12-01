@@ -1,31 +1,25 @@
 import { useState, useEffect, useRef } from "react";
+import Markdown from "react-markdown";
 import "./Chatbot.css";
 import mascote from "../../assets/images/mascotes/wave.png";
+import { enviarMensagem } from "../../services/chatService";
 
-const NOME_AGENTE = "Wave";
+const nome_agente = "Wave";
 
 const saudacao = {
     id: 0,
     autor: "agente",
-    texto: `Olá! Me chamo ${NOME_AGENTE}, como posso te ajudar hoje?`,
+    texto: `Olá! Me chamo ${nome_agente}, como posso te ajudar hoje?`,
 };
-
-function enviarMensagem() {
-    return new Promise((resolve) => {
-        setTimeout(() => {
-            resolve("Esta é uma resposta de teste. Em breve vou estar conectado à IA do WavePass!");
-        }, 1200);
-    });
-}
 
 function Chatbot() {
     const [aberto, setAberto] = useState(false);
     const [mensagens, setMensagens] = useState([saudacao]);
     const [texto, setTexto] = useState("");
     const [enviando, setEnviando] = useState(false);
+    const [chatId, setChatId] = useState(null);
+    const [historico, setHistorico] = useState([]);
     const fimDaLista = useRef(null);
-
-    let historico = [];
 
     useEffect(() => {
         fimDaLista.current?.scrollIntoView({ behavior: "smooth" });
@@ -44,21 +38,41 @@ function Chatbot() {
         const pergunta = texto.trim();
         if (!pergunta || enviando) return;
 
-        const historico = mensagens.slice(-10).map(({ autor, texto }) => ({ autor, texto }));
-
         setMensagens((atual) => [...atual, { id: Date.now(), autor: "usuario", texto: pergunta }]);
         setTexto("");
         setEnviando(true);
 
-        let resposta;
         try {
-            resposta = await enviarMensagem(pergunta, historico);
-        } catch {
-            resposta = "Não consegui responder agora. Tente novamente em instantes.";
-        }
+            const dados = await enviarMensagem({ pergunta, historico, chatId });
+            setChatId(dados.chatId ?? chatId);
+            setHistorico((atual) => [
+                ...atual,
+                { tipo: "USER", conteudo: pergunta },
+                { tipo: "ASSISTANT", conteudo: dados.resposta },
+            ].slice(-20));
+            setMensagens((atual) => [
+                ...atual,
+                { id: crypto.randomUUID(), autor: "agente", texto: dados.resposta },
+            ]);
+        } catch (erro) {
+            const avisos = {
+                400: "Não foi possível enviar a mensagem. Verifique o texto e tente novamente.",
+                401: "Entre na sua conta para continuar a conversa.",
+                403: "Sua conta não tem permissão para acessar o chat.",
+                429: "Muitas mensagens enviadas. Aguarde um pouco e tente novamente.",
+            };
 
-        setMensagens((atual) => [...atual, { id: Date.now() + 1, autor: "agente", texto: resposta }]);
-        setEnviando(false);
+            setMensagens((atual) => [
+                ...atual,
+                {
+                    id: crypto.randomUUID(),
+                    autor: "agente",
+                    texto: avisos[erro.status] || "Não consegui responder agora. Tente novamente em instantes.",
+                },
+            ]);
+        } finally {
+            setEnviando(false);
+        }
     }
 
     return (
@@ -81,15 +95,21 @@ function Chatbot() {
                         {mensagens.map((mensagem) => (
                             <div key={mensagem.id} className={`chatbot-mensagem ${mensagem.autor}`}>
                                 <span className="chatbot-autor">
-                                    {mensagem.autor === "agente" ? NOME_AGENTE : "Você"}
+                                    {mensagem.autor === "agente" ? nome_agente : "Você"}
                                 </span>
-                                <p>{mensagem.texto}</p>
+                                {mensagem.autor === "agente" ? (
+                                    <div className="chatbot-markdown">
+                                        <Markdown>{mensagem.texto}</Markdown>
+                                    </div>
+                                ) : (
+                                    <p>{mensagem.texto}</p>
+                                )}
                             </div>
                         ))}
 
                         {enviando && (
                             <div className="chatbot-mensagem agente">
-                                <span className="chatbot-autor">{NOME_AGENTE}</span>
+                                <span className="chatbot-autor">{nome_agente}</span>
                                 <p className="chatbot-digitando">Digitando...</p>
                             </div>
                         )}
@@ -102,6 +122,7 @@ function Chatbot() {
                             type="text"
                             placeholder="Escreva aqui..."
                             value={texto}
+                            maxLength={1000}
                             onChange={(e) => setTexto(e.target.value)}
                         />
                         <button

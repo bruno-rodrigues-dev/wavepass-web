@@ -108,6 +108,72 @@
     color: #888888;
 }
 
+.chatbot-markdown {
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.chatbot-markdown > * + * {
+    margin-top: 12px;
+}
+
+.chatbot-markdown p {
+    line-height: inherit;
+    white-space: normal;
+}
+
+.chatbot-markdown ul,
+.chatbot-markdown ol {
+    padding-left: 20px;
+}
+
+.chatbot-markdown ul {
+    list-style: disc;
+}
+
+.chatbot-markdown ol {
+    list-style: decimal;
+}
+
+.chatbot-markdown li + li,
+.chatbot-markdown li > p + p {
+    margin-top: 6px;
+}
+
+.chatbot-markdown strong {
+    font-weight: 700;
+}
+
+.chatbot-markdown h1,
+.chatbot-markdown h2,
+.chatbot-markdown h3,
+.chatbot-markdown h4,
+.chatbot-markdown h5,
+.chatbot-markdown h6 {
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.chatbot-markdown a {
+    color: var(--cor-botao);
+    text-decoration: underline;
+}
+
+.chatbot-markdown pre {
+    max-width: 100%;
+    padding: 8px;
+    overflow-x: auto;
+    white-space: pre;
+    background-color: #f0f0f0;
+    border-radius: 6px;
+}
+
+.chatbot-markdown blockquote {
+    padding-left: 10px;
+    border-left: 3px solid #cccccc;
+}
+
 .chatbot-rodape {
     display: flex;
     gap: 12px;
