@@ -4,6 +4,7 @@ import MarqueeModule from "react-fast-marquee";
 import "./Navbar.css";
 import logo from "../../assets/images/logo.png";
 import MenuPerfil from "../MenuPerfil/MenuPerfil";
+import { itensCliente } from "../../data/menus";
 
 const Marquee = MarqueeModule.default ?? MarqueeModule;
 
@@ -15,7 +16,7 @@ const usuario = {
     email: "usuario.santos@email.com",
 };
 
-function Navbar() {
+function Navbar({ itens = itensCliente }) {
     const [menuAberto, setMenuAberto] = useState(false);
     const areaPerfil = useRef(null);
 
@@ -47,10 +48,12 @@ function Navbar() {
                 </Link>
 
                 <nav className="navbar-links">
-                    <Link to="/home" className="navbar-carrinho">
-                        <i className="fi fi-rr-home"></i>
-                        Página inicial
-                    </Link>
+                    {itens.map((item) => (
+                        <Link key={item.to} to={item.to} className="navbar-link">
+                            <i className={`fi ${item.icone}`}></i>
+                            {item.rotulo}
+                        </Link>
+                    ))}
 
                     <div className="navbar-usuario" ref={areaPerfil}>
                         <button
