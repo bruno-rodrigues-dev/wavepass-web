@@ -1,8 +1,10 @@
+
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import "./Login.css";
 import { useFetch } from "../../hooks/useFetch";
 import { useAuth } from "../../contexts/useAuth";
+import { getAuthUser } from "../../utils/authToken";
 
 function Login() {
     const navigate = useNavigate();
@@ -11,6 +13,7 @@ function Login() {
     const [email, setEmail] = useState("");
     const [senha, setSenha] = useState("");
     const [mensagem, setMensagem] = useState("");
+
     const { login } = useAuth();
 
     const { refetch, error, isLoading } = useFetch({
@@ -26,6 +29,7 @@ function Login() {
         setMensagem("");
 
         const { data, error, aborted } = await refetch({ email, senha });
+
         if (error || aborted) return;
 
         if (!data?.token) {
@@ -34,7 +38,16 @@ function Login() {
         }
 
         login(data, email);
-        navigate("/home", { replace: true });
+
+        const usuario = getAuthUser();
+
+        if (usuario?.perfil === "WAVEPASS") {
+            navigate("/waveteam/membros", { replace: true });
+        } else if (usuario?.perfil === "ADMIN") {
+            navigate("/admin/meus-eventos", { replace: true });
+        } else {
+            navigate("/home", { replace: true });
+        }
     }
 
     return (
@@ -43,7 +56,11 @@ function Login() {
             <form className="painel-login" onSubmit={handleLogin}>
                 <h1 className="texto-login">Entre ou cadastre-se</h1>
 
-                {state?.cadastroConcluido && <p role="status">Cadastro realizado com sucesso!</p>}
+                {state?.cadastroConcluido && (
+                    <p role="status">
+                        Cadastro realizado com sucesso!
+                    </p>
+                )}
 
                 <div className="campo-login">
                     <label htmlFor="email">E-mail:</label>
@@ -69,20 +86,30 @@ function Login() {
                     />
                 </div>
 
-                {(mensagem || error) && <p>{mensagem || error.message}</p>}
+                {(mensagem || error) && (
+                    <p role="alert">
+                        {mensagem || error.message}
+                    </p>
+                )}
 
-                <button type="submit" className="botao-entrar" disabled={isLoading}>
+                <button
+                    type="submit"
+                    className="botao-entrar"
+                    disabled={isLoading}
+                >
                     {isLoading ? "Entrando..." : "Entrar"}
                 </button>
 
-                <p>Não tem conta? <Link to="/Cadastro">Cadastre-se</Link></p>
+                <p>
+                    Não tem conta? <Link to="/Cadastro">Cadastre-se</Link>
+                </p>
 
             </form>
 
             <section className="painel-imagem" />
 
         </main>
-    )
+    );
 }
 
 export default Login;

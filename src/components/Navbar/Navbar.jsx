@@ -5,16 +5,20 @@ import "./Navbar.css";
 import logo from "../../assets/images/logo.png";
 import MenuPerfil from "../MenuPerfil/MenuPerfil";
 import { itensCliente } from "../../data/menus";
-import { useAuth } from "../../contexts/useAuth";
 
 const Marquee = MarqueeModule.default ?? MarqueeModule;
 
 const categorias = ["Shows", "Festas", "Teatro", "Exposições", "Gastronomia", "Jogos", "Cinema"];
 
-function Navbar() {
+// fixo por enquanto; depois virá da API de login
+const usuario = {
+    nome: "Usuário Santos",
+    email: "usuario.santos@email.com",
+};
+
+function Navbar({ itens = itensCliente }) {
     const [menuAberto, setMenuAberto] = useState(false);
     const areaPerfil = useRef(null);
-    const { user } = useAuth();
 
     useEffect(() => {
         function clicarFora(evento) {
@@ -44,32 +48,26 @@ function Navbar() {
                 </Link>
 
                 <nav className="navbar-links">
-                    {itensCliente.map((item) => (
+                    {itens.map((item) => (
                         <Link key={item.to} to={item.to} className="navbar-link">
                             <i className={`fi ${item.icone}`}></i>
                             {item.rotulo}
                         </Link>
                     ))}
 
-                    {user ? (
-                        <div className="navbar-usuario" ref={areaPerfil}>
-                            <button
-                                type="button"
-                                className="navbar-icone"
-                                aria-label="Perfil"
-                                aria-expanded={menuAberto}
-                                onClick={() => setMenuAberto(!menuAberto)}
-                            >
-                                <i className="fi fi-rr-circle-user"></i>
-                            </button>
-
-                            {menuAberto && <MenuPerfil usuario={user} />}
-                        </div>
-                    ) : (
-                        <Link to="/login" className="navbar-icone" aria-label="Entrar">
+                    <div className="navbar-usuario" ref={areaPerfil}>
+                        <button
+                            type="button"
+                            className="navbar-icone"
+                            aria-label="Perfil"
+                            aria-expanded={menuAberto}
+                            onClick={() => setMenuAberto(!menuAberto)}
+                        >
                             <i className="fi fi-rr-circle-user"></i>
-                        </Link>
-                    )}
+                        </button>
+
+                        {menuAberto && <MenuPerfil usuario={usuario} />}
+                    </div>
                 </nav>
             </div>
 
