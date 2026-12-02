@@ -25,6 +25,14 @@
     color: #171717;
 }
 
+.modal-erro {
+    margin-top: 12px;
+    font-family: var(--fonte-corpo);
+    font-size: 12px;
+    line-height: 1.4;
+    color: #b92b27;
+}
+
 .modal-botoes {
     display: flex;
     justify-content: center;
@@ -47,4 +55,9 @@
 
 .modal-botoes button:hover {
     background-color: #1a2a52;
+}
+
+.modal-botoes button:disabled {
+    cursor: wait;
+    opacity: 0.7;
 }

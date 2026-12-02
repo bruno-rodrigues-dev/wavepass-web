@@ -14,6 +14,16 @@ export default function CadastraAdmin() {
     const [confirmarSenha, setConfirmarSenha] = useState("");
     const [mensagem, setMensagem] = useState("");
 
+    const requisitosSenha = [
+        { texto: "Letra maiúscula", atendido: /[A-Z]/.test(senha) },
+        { texto: "Letra minúscula", atendido: /[a-z]/.test(senha) },
+        { texto: "Número", atendido: /[0-9]/.test(senha) },
+        { texto: "Caractere especial", atendido: /[^A-Za-z0-9]/.test(senha) },
+    ];
+    const cnpjDigitos = cnpj.replace(/\D/g, "");
+    const cnpjApenasNumeros = cnpj.length > 0 && /^\d+$/.test(cnpj);
+    const cnpjTem14Digitos = cnpjDigitos.length === 14;
+
     const { refetch, isLoading } = useFetch({
         endpoint: "/api/wavepass/usuario/registerAdmin",
         method: "POST",
@@ -116,6 +126,14 @@ export default function CadastraAdmin() {
                             maxLength={18}
                             required
                         />
+                        <ul className="validacao-lista" aria-label="Validação do CNPJ">
+                            <li className={cnpjApenasNumeros ? "validacao-atendida" : "validacao-pendente"}>
+                                CNPJ contém apenas números: {cnpjApenasNumeros ? "Atende" : "Pendente"}
+                            </li>
+                            <li className={cnpjTem14Digitos ? "validacao-atendida" : "validacao-pendente"}>
+                                CNPJ possui exatamente 14 dígitos: {cnpjTem14Digitos ? "Atende" : "Pendente"}
+                            </li>
+                        </ul>
                     </div>
 
                     <div className="inputContainer">
@@ -140,6 +158,16 @@ export default function CadastraAdmin() {
                             minLength={6}
                             required
                         />
+                        <ul className="validacao-lista" aria-label="Requisitos da senha">
+                            {requisitosSenha.map((requisito) => (
+                                <li
+                                    key={requisito.texto}
+                                    className={requisito.atendido ? "validacao-atendida" : "validacao-pendente"}
+                                >
+                                    {requisito.texto}: {requisito.atendido ? "Atende" : "Pendente"}
+                                </li>
+                            ))}
+                        </ul>
                     </div>
 
                     <div className="inputContainer">
