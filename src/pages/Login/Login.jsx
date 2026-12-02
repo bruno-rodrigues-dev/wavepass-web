@@ -67,6 +67,7 @@ function Login() {
                     <input
                         type="email"
                         id="email"
+                        autoComplete="email"
                         placeholder="Digite seu e-mail"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
@@ -79,6 +80,7 @@ function Login() {
                     <input
                         type="password"
                         id="senha"
+                        autoComplete="current-password"
                         placeholder="Digite a senha"
                         value={senha}
                         onChange={(e) => setSenha(e.target.value)}

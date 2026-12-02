@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./Cadastro.css";
@@ -14,6 +15,7 @@ function Cadastro () {
     const [telefone, setTelefone] = useState("");
     const [dataNascimento, setDataNascimento] = useState("");
     const [mensagem, setMensagem] = useState("");
+
     const { refetch, error, isLoading } = useFetch({
         endpoint: "/api/wavepass/usuario/registerClient",
         method: "POST",
@@ -39,6 +41,7 @@ function Cadastro () {
             telefone,
             dataNascimento
         });
+
         if (error || aborted) return;
 
         navigate("/login", { replace: true, state: { cadastroConcluido: true } });
@@ -54,6 +57,7 @@ function Cadastro () {
                     <input
                         type="text"
                         id="nome"
+                        autoComplete="name"
                         placeholder="Digite seu nome"
                         value={nome}
                         onChange={(e) => setNome(e.target.value)}
@@ -66,6 +70,7 @@ function Cadastro () {
                     <input
                         type="email"
                         id="email"
+                        autoComplete="email"
                         placeholder="Digite seu e-mail"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
@@ -78,6 +83,7 @@ function Cadastro () {
                     <input
                         type="text"
                         id="cpf"
+                        autoComplete="off"
                         placeholder="Digite seu CPF"
                         value={cpf}
                         onChange={(e) => setCpf(e.target.value)}
@@ -90,6 +96,7 @@ function Cadastro () {
                     <input
                         type="password"
                         id="senha"
+                        autoComplete="new-password"
                         placeholder="Digite a senha"
                         value={senha}
                         onChange={(e) => setSenha(e.target.value)}
@@ -102,6 +109,7 @@ function Cadastro () {
                     <input
                         type="password"
                         id="confirmar-senha"
+                        autoComplete="new-password"
                         placeholder="Confirme sua senha"
                         value={confirmarSenha}
                         onChange={(e) => setConfirmarSenha(e.target.value)}
@@ -114,6 +122,7 @@ function Cadastro () {
                     <input
                         type="tel"
                         id="telefone"
+                        autoComplete="tel"
                         placeholder="Digite seu telefone"
                         value={telefone}
                         onChange={(e) => setTelefone(e.target.value)}
@@ -126,6 +135,7 @@ function Cadastro () {
                     <input
                         type="date"
                         id="dataNascimento"
+                        autoComplete="bday"
                         value={dataNascimento}
                         onChange={(e) => setDataNascimento(e.target.value)}
                         required
