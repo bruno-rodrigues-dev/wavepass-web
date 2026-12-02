@@ -1,4 +1,5 @@
-import { useState } from "react";
+
+import { useState, useMemo } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay } from "swiper/modules";
 import "swiper/css";
@@ -7,10 +8,16 @@ import "./Destaques.css";
 import { formatarData } from "../../utils/formatarData";
 
 function Destaques({ eventos = [] }) {
+    const eventosAleatorios = useMemo(() => {
+        return [...eventos]
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 5);
+    }, [eventos]);
+
     const [ativo, setAtivo] = useState(0);
     const [swiper, setSwiper] = useState(null);
 
-    const evento = eventos[ativo];
+    const evento = eventosAleatorios[ativo];
 
     return (
         <section className="destaques">
@@ -19,15 +26,19 @@ function Destaques({ eventos = [] }) {
                 className="destaques-carrossel"
                 slidesPerView={1.6}
                 centeredSlides
-                loop={eventos.length > 1}
+                loop={eventosAleatorios.length > 1}
                 spaceBetween={-120}
                 autoplay={{ delay: 4000, disableOnInteraction: false }}
                 onSwiper={setSwiper}
                 onSlideChange={(s) => setAtivo(s.realIndex)}
             >
-                {eventos.map((item) => (
+                {eventosAleatorios.map((item) => (
                     <SwiperSlide key={item.id}>
-                        <img src={item.imagem} alt={item.titulo} className="destaques-imagem" />
+                        <img
+                            src={item.imagem}
+                            alt={item.titulo}
+                            className="destaques-imagem"
+                        />
                     </SwiperSlide>
                 ))}
             </Swiper>
@@ -35,12 +46,16 @@ function Destaques({ eventos = [] }) {
             {evento && (
                 <>
                     <div className="destaques-pontos">
-                        {eventos.map((item, i) => (
+                        {eventosAleatorios.map((item, i) => (
                             <button
                                 key={item.id}
                                 type="button"
                                 className={i === ativo ? "destaques-ponto ativo" : "destaques-ponto"}
-                                onClick={() => (eventos.length > 1 ? swiper?.slideToLoop(i) : swiper?.slideTo(i))}
+                                onClick={() =>
+                                    eventosAleatorios.length > 1
+                                        ? swiper?.slideToLoop(i)
+                                        : swiper?.slideTo(i)
+                                }
                                 aria-label={`Ir para ${item.titulo}`}
                             />
                         ))}
