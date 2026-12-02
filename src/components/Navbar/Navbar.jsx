@@ -4,7 +4,7 @@ import MarqueeModule from "react-fast-marquee";
 import "./Navbar.css";
 import logo from "../../assets/images/logo.png";
 import MenuPerfil from "../MenuPerfil/MenuPerfil";
-import { itensCliente } from "../../data/menus";
+import { itensAdmin, itensCliente, itensWavepass } from "../../data/menus";
 import { useAuth } from "../../contexts/useAuth";
 
 const Marquee = MarqueeModule.default ?? MarqueeModule;
@@ -15,6 +15,12 @@ function Navbar({ itens = itensCliente }) {
     const [menuAberto, setMenuAberto] = useState(false);
     const areaPerfil = useRef(null);
     const { user } = useAuth();
+    const itensMenu = user?.perfil === "ADMIN"
+        ? itensAdmin
+        : user?.perfil === "WAVEPASS"
+            ? itensWavepass
+            : itens;
+    const mostrarHome = user?.perfil === "ADMIN" || user?.perfil === "WAVEPASS";
 
     useEffect(() => {
         function clicarFora(evento) {
@@ -44,12 +50,18 @@ function Navbar({ itens = itensCliente }) {
                 </Link>
 
                 <nav className="navbar-links">
-                    {itens.map((item) => (
+                    {itensMenu.map((item) => (
                         <Link key={item.to} to={item.to} className="navbar-link">
                             <i className={`fi ${item.icone}`}></i>
                             {item.rotulo}
                         </Link>
                     ))}
+
+                    {mostrarHome && (
+                        <Link to="/home" className="navbar-icone" aria-label="Página inicial">
+                            <i className="fi fi-rr-home" aria-hidden="true"></i>
+                        </Link>
+                    )}
 
                     {user ? (
                         <div className="navbar-usuario" ref={areaPerfil}>
