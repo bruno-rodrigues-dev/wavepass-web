@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Navbar from "../../../components/Navbar/Navbar";
+import { itensWavepass } from "../../../data/menus";
 import { useFetch } from "../../../hooks/useFetch";
 import "./CadastraAdmin.css";
 
@@ -62,7 +63,7 @@ export default function CadastraAdmin() {
 
     return (
         <section className="pageContainer">
-            <Navbar />
+            <Navbar itens={itensWavepass} />
 
             <main className="mainContent flex">
                 <h1 className="titulo">Cadastrar administrador</h1>
