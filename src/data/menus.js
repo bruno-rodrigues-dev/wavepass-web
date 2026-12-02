@@ -5,6 +5,7 @@ export const itensCliente = [
 export const itensWavepass = [
     { to: "/waveteam/membros", icone: "fi-rr-user-check", rotulo: "Membros ativos" },
     { to: "/waveteam/cadastroDeParceiros", icone: "fi-rr-user-add", rotulo: "Incluir membro" },
+
 ];
 
 export const itensAdmin = [

@@ -52,6 +52,18 @@
     background-color: #1a2a52;
 }
 
+.meus-eventos-excluir {
+    background-color: #f4f4f6;
+    border: 1px solid #b92b27;
+    color: #b92b27;
+    cursor: pointer;
+}
+
+.meus-eventos-excluir:hover {
+    background-color: #b92b27;
+    color: #ffffff;
+}
+
 .meus-eventos-vazio {
     font-family: var(--fonte-corpo);
     font-size: 14px;

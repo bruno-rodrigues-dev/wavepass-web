@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import "./MeusEventos.css";
 import Navbar from "../../../components/Navbar/Navbar";
@@ -7,9 +7,13 @@ import { itensAdmin } from "../../../data/menus";
 import { useFetch } from "../../../hooks/useFetch";
 import { mapearEvento } from "../../../utils/mapearEvento";
 import { useAuth } from "../../../contexts/useAuth";
+import ModalConfirmacao from "../../../components/ModalConfirmacao/ModalConfirmacao";
 
 export default function MeusEventos() {
     const { user } = useAuth();
+    const [eventoParaExcluir, setEventoParaExcluir] = useState(null);
+    const [eventosExcluidos, setEventosExcluidos] = useState(() => new Set());
+    const [erroExclusao, setErroExclusao] = useState("");
     const { data, error, isLoading } = useFetch({
         endpoint: "/api/wavepass/evento/meus-eventos",
         method: "GET",
@@ -18,9 +22,33 @@ export default function MeusEventos() {
     });
 
     const eventos = useMemo(
-        () => (data?.content ?? []).map(mapearEvento),
-        [data]
+        () => (data?.content ?? [])
+            .filter((evento) => !eventosExcluidos.has(String(evento.id)))
+            .map(mapearEvento),
+        [data, eventosExcluidos]
     );
+
+    const { refetch: excluirEvento, isLoading: excluindo } = useFetch({
+        endpoint: `/api/wavepass/evento/${eventoParaExcluir?.id ?? ""}`,
+        method: "DELETE",
+        autoFetch: false,
+        auth: true,
+    });
+
+    async function confirmarExclusao() {
+        if (!eventoParaExcluir || excluindo) return;
+
+        setErroExclusao("");
+        const resultado = await excluirEvento();
+
+        if (resultado.error || resultado.aborted) {
+            setErroExclusao("Não foi possível excluir o evento.");
+            return;
+        }
+
+        setEventosExcluidos((atual) => new Set(atual).add(String(eventoParaExcluir.id)));
+        setEventoParaExcluir(null);
+    }
 
     return (
         <>
@@ -40,12 +68,24 @@ export default function MeusEventos() {
                                 <CardEvento evento={evento} resumido />
                                 <div className="meus-eventos-acoes">
                                     {user?.perfil === "ADMIN" && (
-                                        <Link
-                                            className="meus-eventos-botao meus-eventos-editar"
-                                            to={`/admin/novo-evento?editar=${evento.id}`}
-                                        >
-                                            Editar evento
-                                        </Link>
+                                        <>
+                                            <Link
+                                                className="meus-eventos-botao meus-eventos-editar"
+                                                to={`/admin/novo-evento?editar=${evento.id}`}
+                                            >
+                                                Editar evento
+                                            </Link>
+                                            <button
+                                                className="meus-eventos-botao meus-eventos-excluir"
+                                                type="button"
+                                                onClick={() => {
+                                                    setErroExclusao("");
+                                                    setEventoParaExcluir(evento);
+                                                }}
+                                            >
+                                                Excluir evento
+                                            </button>
+                                        </>
                                     )}
                                 </div>
                             </article>
@@ -57,6 +97,24 @@ export default function MeusEventos() {
                     </p>
                 )}
             </main>
+
+            {eventoParaExcluir && (
+                <ModalConfirmacao
+                    mensagem="Tem certeza de que deseja excluir este evento?"
+                    textoCancelar="Cancelar"
+                    textoConfirmar="Excluir"
+                    cancelarPrimeiro
+                    erro={erroExclusao}
+                    isLoading={excluindo}
+                    aoConfirmar={confirmarExclusao}
+                    aoCancelar={() => {
+                        if (!excluindo) {
+                            setErroExclusao("");
+                            setEventoParaExcluir(null);
+                        }
+                    }}
+                />
+            )}
         </>
     );
 }

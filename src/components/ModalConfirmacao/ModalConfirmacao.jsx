@@ -1,7 +1,16 @@
 import { useEffect } from "react";
 import "./ModalConfirmacao.css";
 
-function ModalConfirmacao({ mensagem, aoConfirmar, aoCancelar }) {
+function ModalConfirmacao({
+    mensagem,
+    aoConfirmar,
+    aoCancelar,
+    textoConfirmar = "Sim",
+    textoCancelar = "Não",
+    cancelarPrimeiro = false,
+    erro = "",
+    isLoading = false,
+}) {
     useEffect(() => {
         function apertarEsc(evento) {
             if (evento.key === "Escape") aoCancelar();
@@ -20,10 +29,28 @@ function ModalConfirmacao({ mensagem, aoConfirmar, aoCancelar }) {
                 onClick={(evento) => evento.stopPropagation()}
             >
                 <p className="modal-mensagem">{mensagem}</p>
+                {erro && <p className="modal-erro" role="alert">{erro}</p>}
 
                 <div className="modal-botoes">
-                    <button type="button" onClick={aoConfirmar}>Sim</button>
-                    <button type="button" onClick={aoCancelar} autoFocus>Não</button>
+                    {cancelarPrimeiro ? (
+                        <>
+                            <button type="button" onClick={aoCancelar} disabled={isLoading} autoFocus>
+                                {textoCancelar}
+                            </button>
+                            <button type="button" onClick={aoConfirmar} disabled={isLoading}>
+                                {isLoading ? "Excluindo..." : textoConfirmar}
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <button type="button" onClick={aoConfirmar} disabled={isLoading}>
+                                {isLoading ? "Excluindo..." : textoConfirmar}
+                            </button>
+                            <button type="button" onClick={aoCancelar} disabled={isLoading} autoFocus>
+                                {textoCancelar}
+                            </button>
+                        </>
+                    )}
                 </div>
             </div>
         </div>

@@ -36,6 +36,25 @@
     outline: none;
 }
 
+.validacao-lista{
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: min(600px, calc(100vw - 40px));
+    margin-top: 8px;
+    list-style: none;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.validacao-atendida{
+    color: #26733d;
+}
+
+.validacao-pendente{
+    color: #b92b27;
+}
+
 .buttonContainer button{
     min-width: 200px;
     padding: 9px 20px;
