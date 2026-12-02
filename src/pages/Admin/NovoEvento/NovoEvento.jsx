@@ -1,9 +1,11 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import "./NovoEvento.css";
 import Navbar from "../../../components/Navbar/Navbar";
 import { itensAdmin } from "../../../data/menus";
 import { useFetch } from "../../../hooks/useFetch";
+import { useAuth } from "../../../contexts/useAuth";
 
 const assuntos = [
     "Musical",
@@ -18,6 +20,7 @@ const categorias = [
     { valor: "SHOW", nome: "Shows" },
     { valor: "TEATRO", nome: "Teatro" },
     { valor: "FESTA", nome: "Festas" },
+    { valor: "ESPORTES", nome: "Esportes" },
     { valor: "EXPOSICAO", nome: "Exposições" },
     { valor: "FILMES", nome: "Filmes / Cinema" },
     { valor: "GASTRONOMIA", nome: "Gastronomia" },
@@ -51,7 +54,13 @@ function formatarSessao(valor) {
 }
 
 export default function NovoEvento() {
+    const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const { user } = useAuth();
+    const editarId = searchParams.get("editar");
+    const semPermissaoEdicao = Boolean(editarId) && user?.perfil !== "ADMIN";
     const [nome, setNome] = useState("");
+    const [artistas, setArtistas] = useState("");
     const [assunto, setAssunto] = useState("");
     const [categoria, setCategoria] = useState("");
     const [faixaEtaria, setFaixaEtaria] = useState(0);
@@ -79,13 +88,61 @@ export default function NovoEvento() {
 
     const [mensagem, setMensagem] = useState("");
     const [tipoMensagem, setTipoMensagem] = useState("");
-
-    const { refetch, isLoading } = useFetch({
-        endpoint: "/api/wavepass/evento",
-        method: "POST",
+    const [carregandoEvento, setCarregandoEvento] = useState(Boolean(editarId) && !semPermissaoEdicao);
+    const [erroEvento, setErroEvento] = useState(null);
+    const { refetch: buscarEvento } = useFetch({
+        endpoint: `/api/wavepass/evento/${editarId ?? ""}`,
+        method: "GET",
         autoFetch: false,
         auth: true,
     });
+
+    const { refetch, isLoading: salvando } = useFetch({
+        endpoint: editarId
+            ? `/api/wavepass/evento/${editarId}`
+            : "/api/wavepass/evento",
+        method: editarId ? "PUT" : "POST",
+        autoFetch: false,
+        auth: true,
+    });
+
+    useEffect(() => {
+        if (!editarId || semPermissaoEdicao) return;
+        let ativo = true;
+
+        buscarEvento().then(({ data, error, aborted }) => {
+            if (!ativo || aborted) return;
+            if (error || !data) {
+                setErroEvento(error || new Error("A API não retornou os dados do evento."));
+                setCarregandoEvento(false);
+                return;
+            }
+
+            setNome(data.nome ?? "");
+            setArtistas(data.artistas ?? "");
+            setAssunto(data.genero ?? "");
+            setCategoria(data.categoria ?? "");
+            setFaixaEtaria(data.faixaEtaria ?? 0);
+            setImagemCard(data.imagemCard ?? "");
+            setImagemBanner(data.imagemBanner ?? "");
+            setLocal(data.local ?? "");
+            setCidade(data.cidade ?? "");
+            setEstado(data.estado ?? "");
+            setDescricaoCurta(data.descricaoCurta ?? "");
+            setDescricaoCompleta(data.descricaoCompleta ?? "");
+            setPrecoMinimo(String(data.precoMinimo ?? ""));
+            setCorTema(data.corTema ?? "#253b70");
+            setDatas((data.sessoes ?? []).map((sessao) => sessao.dataHora.slice(0, 16)).sort());
+            setSetores((data.setores ?? []).map((setor, index) => ({
+                id: setor.id ?? index + 1,
+                tipo: setor.tipo,
+                preco: String(setor.preco),
+            })));
+            setCarregandoEvento(false);
+        });
+
+        return () => { ativo = false; };
+    }, [buscarEvento, editarId, semPermissaoEdicao]);
 
     function adicionarData() {
         if (!novaData) return;
@@ -168,6 +225,7 @@ export default function NovoEvento() {
 
         const evento = {
             nome,
+            artistas,
             genero: assunto,
             categoria,
             faixaEtaria: Number(faixaEtaria),
@@ -199,6 +257,9 @@ export default function NovoEvento() {
 
         setMensagem(data?.mensagem || "Evento cadastrado com sucesso!");
         setTipoMensagem("sucesso");
+        if (editarId) {
+            navigate("/admin/meus-eventos", { replace: true });
+        }
     }
 
     return (
@@ -210,17 +271,17 @@ export default function NovoEvento() {
 
                     <div className="novo-evento-topo">
                         <h1 className="novo-evento-titulo">
-                            Cadastro de Eventos
+                            {editarId ? "Editar evento" : "Cadastro de Eventos"}
                         </h1>
-
-                        <button
-                            type="submit"
-                            className="novo-evento-botao"
-                            disabled={isLoading}
-                        >
-                            {isLoading ? "Cadastrando..." : "Cadastrar evento"}
-                        </button>
                     </div>
+
+                    {(semPermissaoEdicao || carregandoEvento || erroEvento) && (
+                        <p className={semPermissaoEdicao || erroEvento ? "mensagem-erro" : "secao-descricao"}>
+                            {semPermissaoEdicao
+                                ? "Somente administradores podem editar eventos."
+                                : erroEvento?.message || "Carregando dados do evento..."}
+                        </p>
+                    )}
 
                     {mensagem && (
                         <p className={
@@ -232,7 +293,7 @@ export default function NovoEvento() {
                         </p>
                     )}
 
-                    <section className="secao">
+                    <section className="secao" aria-busy={carregandoEvento}>
                         <h2 className="secao-titulo">
                             1. Informações básicas
                         </h2>
@@ -307,6 +368,16 @@ export default function NovoEvento() {
                                 value={faixaEtaria}
                                 onChange={(e) => setFaixaEtaria(e.target.value)}
                                 required
+                            />
+                        </div>
+
+                        <div className="campo">
+                            <label htmlFor="artistas">Artistas (opcional)</label>
+                            <input
+                                id="artistas"
+                                type="text"
+                                value={artistas}
+                                onChange={(e) => setArtistas(e.target.value)}
                             />
                         </div>
 
@@ -531,16 +602,6 @@ export default function NovoEvento() {
                                 />
                             </div>
 
-                            <div className="campo">
-                                <label htmlFor="corTema">Cor do tema</label>
-
-                                <input
-                                    id="corTema"
-                                    type="color"
-                                    value={corTema}
-                                    onChange={(e) => setCorTema(e.target.value)}
-                                />
-                            </div>
                         </div>
 
                         <div className="campo">
@@ -637,9 +698,11 @@ export default function NovoEvento() {
                         <button
                             type="submit"
                             className="novo-evento-botao"
-                            disabled={isLoading}
+                            disabled={salvando || carregandoEvento || Boolean(erroEvento) || semPermissaoEdicao}
                         >
-                            {isLoading ? "Cadastrando..." : "Cadastrar evento"}
+                            {salvando
+                                ? (editarId ? "Salvando..." : "Cadastrando...")
+                                : (editarId ? "Salvar alterações" : "Cadastrar evento")}
                         </button>
                     </div>
 

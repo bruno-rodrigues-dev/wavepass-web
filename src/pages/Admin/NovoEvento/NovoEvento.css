@@ -206,15 +206,6 @@
     color: #b92b27;
 }
 
-.campo input[type="color"] {
-    width: 100px;
-    height: 48px;
-    padding: 4px;
-    background-color: #ececec;
-    border: 1px solid #171717;
-    cursor: pointer;
-}
-
 .lista-setores {
     display: flex;
     flex-direction: column;

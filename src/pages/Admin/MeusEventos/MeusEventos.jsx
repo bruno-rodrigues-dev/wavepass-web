@@ -1,12 +1,15 @@
 import { useMemo } from "react";
+import { Link } from "react-router-dom";
 import "./MeusEventos.css";
 import Navbar from "../../../components/Navbar/Navbar";
 import CardEvento from "../../../components/CardEvento/CardEvento";
 import { itensAdmin } from "../../../data/menus";
 import { useFetch } from "../../../hooks/useFetch";
 import { mapearEvento } from "../../../utils/mapearEvento";
+import { useAuth } from "../../../contexts/useAuth";
 
 export default function MeusEventos() {
+    const { user } = useAuth();
     const { data, error, isLoading } = useFetch({
         endpoint: "/api/wavepass/evento/meus-eventos",
         method: "GET",
@@ -33,11 +36,19 @@ export default function MeusEventos() {
                 ) : eventos.length > 0 ? (
                     <div className="meus-eventos-lista">
                         {eventos.map((evento) => (
-                            <CardEvento
-                                key={evento.id}
-                                evento={evento}
-                                resumido
-                            />
+                            <article className="meus-eventos-item" key={evento.id}>
+                                <CardEvento evento={evento} resumido />
+                                <div className="meus-eventos-acoes">
+                                    {user?.perfil === "ADMIN" && (
+                                        <Link
+                                            className="meus-eventos-botao meus-eventos-editar"
+                                            to={`/admin/novo-evento?editar=${evento.id}`}
+                                        >
+                                            Editar evento
+                                        </Link>
+                                    )}
+                                </div>
+                            </article>
                         ))}
                     </div>
                 ) : (

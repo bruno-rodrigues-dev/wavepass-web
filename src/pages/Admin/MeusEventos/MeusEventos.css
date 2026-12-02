@@ -18,6 +18,40 @@
     gap: 28px 24px;
 }
 
+.meus-eventos-item {
+    min-width: 0;
+}
+
+.meus-eventos-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.meus-eventos-botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 8px 12px;
+    border-radius: 3px;
+    font-family: var(--fonte-corpo);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.meus-eventos-editar {
+    background-color: #253b70;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.meus-eventos-editar:hover {
+    background-color: #1a2a52;
+}
+
 .meus-eventos-vazio {
     font-family: var(--fonte-corpo);
     font-size: 14px;

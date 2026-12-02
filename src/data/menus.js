@@ -9,5 +9,5 @@ export const itensWavepass = [
 
 export const itensAdmin = [
     { to: "/admin/meus-eventos", icone: "fi-rr-calendar", rotulo: "Meus eventos" },
-    { to: "/admin/novo-evento", icone: "fi-rr-square-plus", rotulo: "Novo evento" },
+    { to: "/admin/novo-evento", icone: "fi-rr-square-plus", rotulo: "Novo Evento" },
 ];
