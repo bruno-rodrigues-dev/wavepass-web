@@ -52,8 +52,8 @@
     height: 60px;
     background-color: var(--cor-botao);
     border: none;
-    margin-top: 80px;
-    margin-bottom: 80px;
+    margin-top: 50px;
+    margin-bottom: 50px;
     font-family: var(--fonte-destaque);
     font-size: 35px;
     color: var(--cor-fundo);
@@ -66,8 +66,7 @@
 
 .login {
     color: var(--cor-texto);
-    text-decoration: underline;
-    cursor: pointer;
+    font-size: 20px;
 }
 
 .painel-imagem {

@@ -102,7 +102,7 @@ function Login() {
                     {isLoading ? "Entrando..." : "Entrar"}
                 </button>
 
-                <p>
+                <p className="cadastro-link">
                     Não tem conta? <Link to="/Cadastro">Cadastre-se</Link>
                 </p>
 
