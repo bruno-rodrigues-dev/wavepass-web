@@ -52,8 +52,8 @@
     height: 60px;
     background-color: var(--cor-botao);
     border: none;
-    margin-top: 50px;
-    margin-bottom: 50px;
+    margin-top: 40px;
+    margin-bottom: 40px;
     font-family: var(--fonte-destaque);
     font-size: 35px;
     color: var(--cor-fundo);
