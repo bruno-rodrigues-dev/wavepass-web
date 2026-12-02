@@ -245,7 +245,7 @@ export default function NovoEvento() {
             })),
         };
 
-        const { data, error, aborted } = await refetch(evento);
+        const { error, aborted } = await refetch(evento);
 
         if (aborted) return;
 
@@ -255,11 +255,7 @@ export default function NovoEvento() {
             return;
         }
 
-        setMensagem(data?.mensagem || "Evento cadastrado com sucesso!");
-        setTipoMensagem("sucesso");
-        if (editarId) {
-            navigate("/admin/meus-eventos", { replace: true });
-        }
+        navigate("/admin/meus-eventos", { replace: true });
     }
 
     return (

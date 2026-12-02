@@ -70,20 +70,24 @@ export default function MeusEventos() {
                                     {user?.perfil === "ADMIN" && (
                                         <>
                                             <Link
-                                                className="meus-eventos-botao meus-eventos-editar"
+                                                className="meus-eventos-acao meus-eventos-editar"
                                                 to={`/admin/novo-evento?editar=${evento.id}`}
+                                                aria-label={`Editar evento ${evento.titulo}`}
+                                                title="Editar evento"
                                             >
-                                                Editar evento
+                                                <i className="fi fi-rr-pencil" aria-hidden="true"></i>
                                             </Link>
                                             <button
-                                                className="meus-eventos-botao meus-eventos-excluir"
+                                                className="meus-eventos-acao meus-eventos-excluir"
                                                 type="button"
+                                                aria-label={`Excluir evento ${evento.titulo}`}
+                                                title="Excluir evento"
                                                 onClick={() => {
                                                     setErroExclusao("");
                                                     setEventoParaExcluir(evento);
                                                 }}
                                             >
-                                                Excluir evento
+                                                <i className="fi fi-rr-trash" aria-hidden="true"></i>
                                             </button>
                                         </>
                                     )}

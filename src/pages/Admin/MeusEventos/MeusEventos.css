@@ -19,49 +19,41 @@
 }
 
 .meus-eventos-item {
+    position: relative;
     min-width: 0;
 }
 
 .meus-eventos-acoes {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 12px;
+    align-items: center;
+    gap: 10px;
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 2;
 }
 
-.meus-eventos-botao {
-    display: inline-flex;
+.meus-eventos-acao {
+    display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 36px;
-    padding: 8px 12px;
-    border-radius: 3px;
-    font-family: var(--fonte-corpo);
-    font-size: 13px;
-    font-weight: 700;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    background: none;
+    border: none;
+    color: #171717;
+    font-size: 21px;
+    cursor: pointer;
     text-decoration: none;
 }
 
-.meus-eventos-editar {
-    background-color: #253b70;
-    color: #ffffff;
-    cursor: pointer;
-}
-
 .meus-eventos-editar:hover {
-    background-color: #1a2a52;
-}
-
-.meus-eventos-excluir {
-    background-color: #f4f4f6;
-    border: 1px solid #b92b27;
-    color: #b92b27;
-    cursor: pointer;
+    color: #253b70;
 }
 
 .meus-eventos-excluir:hover {
-    background-color: #b92b27;
-    color: #ffffff;
+    color: #b92b27;
 }
 
 .meus-eventos-vazio {
