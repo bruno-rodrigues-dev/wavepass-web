@@ -1,19 +1,64 @@
-# React + Vite
+# WavePass Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend do WavePass, uma plataforma para descobrir eventos, consultar detalhes e gerenciar eventos e parceiros.
 
-Currently, two official plugins are available:
+## Funcionalidades
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Cadastro e login de usuários.
+- Listagem de eventos com filtro por categoria.
+- Consulta de detalhes, locais e horários dos eventos.
+- Área do promotor para cadastrar e visualizar seus eventos.
+- Área WaveTeam para cadastrar parceiros e gerenciar membros.
+- Chatbot integrado à API.
 
-## React Compiler
+## Tecnologias
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+React, JavaScript, Vite, React Router e CSS.
 
-## Expanding the ESLint configuration
+## Como executar
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+É necessário ter Node.js e npm instalados, além da API do WavePass em execução para utilizar as funcionalidades integradas.
 
+1. Instale as dependências:
 
-SPRING_PROFILES_ACTIVE=local
+   ```bash
+   npm install
+   ```
+
+2. Crie ou atualize o arquivo `.env` na raiz do projeto com o endereço da API:
+
+   ```env
+   VITE_API_URL=http://localhost:8080
+   ```
+
+3. Inicie o servidor de desenvolvimento:
+
+   ```bash
+   npm run dev
+   ```
+
+4. Acesse o endereço exibido no terminal.
+
+## Comandos
+
+| Comando | Descrição |
+| --- | --- |
+| `npm run dev` | Inicia o servidor de desenvolvimento. |
+| `npm run build` | Gera a versão de produção na pasta `dist`. |
+| `npm run preview` | Serve a versão de produção localmente após o build. |
+| `npm run lint` | Verifica o código com ESLint. |
+
+## Estrutura
+
+```text
+src/
+├── assets/       # Imagens e recursos visuais
+├── components/   # Componentes reutilizáveis
+├── contexts/     # Contexto de autenticação
+├── data/         # Dados e configurações da interface
+├── hooks/        # Hooks personalizados
+├── pages/        # Páginas da aplicação
+├── routes/       # Configuração das rotas
+├── services/     # Comunicação com a API
+└── utils/        # Funções auxiliares
+```
