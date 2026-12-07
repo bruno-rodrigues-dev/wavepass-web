@@ -33,7 +33,9 @@ function Evento() {
         return (
             <>
                 <Navbar />
-                <main className="evento">Carregando evento...</main>
+                <main className="evento area-carregamento">
+                    <p className="texto-carregamento">Carregando evento...</p>
+                </main>
             </>
         );
     }

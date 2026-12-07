@@ -54,11 +54,11 @@ export default function MeusEventos() {
         <>
             <Navbar itens={itensAdmin} />
 
-            <main className="meus-eventos">
-                <h1 className="meus-eventos-titulo">Meus Eventos</h1>
+            <main className={`meus-eventos${isLoading ? " area-carregamento" : ""}`}>
+                {!isLoading && <h1 className="meus-eventos-titulo">Meus Eventos</h1>}
 
                 {isLoading ? (
-                    <p>Carregando eventos...</p>
+                    <p className="texto-carregamento">Carregando eventos...</p>
                 ) : error ? (
                     <p>Erro ao carregar eventos: {error.message}</p>
                 ) : eventos.length > 0 ? (

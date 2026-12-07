@@ -66,13 +66,13 @@ export default function MembrosAtivos() {
         <>
             <Navbar itens={itensWavepass} />
 
-            <main className="membros">
-                <h1 className="membros-titulo">Parceiros cadastrados</h1>
+            <main className={`membros${isLoading ? " area-carregamento" : ""}`}>
+                {!isLoading && <h1 className="membros-titulo">Parceiros cadastrados</h1>}
 
                 {mensagem && <p>{mensagem}</p>}
 
                 {isLoading ? (
-                    <p>Carregando parceiros...</p>
+                    <p className="texto-carregamento">Carregando parceiros...</p>
                 ) : error ? (
                     <p>Erro ao carregar parceiros: {error.message}</p>
                 ) : admins.length > 0 ? (

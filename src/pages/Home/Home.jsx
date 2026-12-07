@@ -39,8 +39,8 @@ function Home() {
         <>
             <Navbar />
 
-            <main className="tela-home">
-                {isLoading && <p>Carregando eventos...</p>}
+            <main className={`tela-home${isLoading ? " area-carregamento" : ""}`}>
+                {isLoading && <p className="texto-carregamento">Carregando eventos...</p>}
 
                 {error && (
                     <p>Erro ao carregar eventos: {error.message}</p>
