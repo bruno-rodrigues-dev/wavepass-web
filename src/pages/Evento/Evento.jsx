@@ -18,6 +18,7 @@ function mesmoDia(a, b) {
 function Evento() {
     const { id } = useParams();
     const [diaSelecionado, setDiaSelecionado] = useState(undefined);
+    const [reservaConcluida, setReservaConcluida] = useState(false);
 
     const { data, error, isLoading } = useFetch({
         endpoint: `/api/wavepass/evento/${id}`,
@@ -49,9 +50,20 @@ function Evento() {
         ? sessoes.filter((sessao) => mesmoDia(new Date(sessao.data), diaSelecionado))
         : sessoes;
 
+    function concluirReserva() {
+        setReservaConcluida(true);
+        window.setTimeout(() => setReservaConcluida(false), 3000);
+    }
+
     return (
         <>
             <Navbar />
+            {reservaConcluida && (
+                <div className="evento-reserva-tooltip" role="status" aria-live="polite">
+                    <span className="evento-reserva-icone" aria-hidden="true">✓</span>
+                    <span>Reserva concluída :)</span>
+                </div>
+            )}
             <main
             className="evento"
             style={{
@@ -81,7 +93,7 @@ function Evento() {
 
                                 <div className="evento-horarios">
                                     {sessao.horarios.map((horario) => (
-                                        <button key={horario} type="button" className="evento-horario">
+                                        <button key={horario} type="button" className="evento-horario" onClick={concluirReserva}>
                                             {horario}
                                         </button>
                                     ))}

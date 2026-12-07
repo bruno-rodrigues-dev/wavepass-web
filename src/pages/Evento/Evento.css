@@ -120,4 +120,54 @@
     filter: brightness(0.85);
 }
 
+.evento-reserva-tooltip {
+    position: fixed;
+    z-index: 1000;
+    top: 24px;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px 20px 13px 14px;
+    border: 1px solid #ccebdc;
+    border-radius: 14px;
+    background: #f2fbf6;
+    color: #174b35;
+    font-family: var(--fonte-corpo);
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgb(23 75 53 / 16%);
+    animation: evento-reserva-entrada 220ms ease-out both;
+}
+
+.evento-reserva-icone {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border-radius: 50%;
+    background: #d7f3e3;
+    color: #16804b;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+@keyframes evento-reserva-entrada {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -10px) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .evento-reserva-tooltip {
+        animation: none;
+    }
+}
+
 
