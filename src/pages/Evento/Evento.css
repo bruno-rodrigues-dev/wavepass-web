@@ -28,7 +28,7 @@
 }
 
 .evento-descricao {
-    max-width: 380px;
+    max-width: 800px;
     margin-top: 16px;
     font-family: var(--fonte-corpo);
     font-size: 15px;
@@ -89,7 +89,7 @@
     border-top: 1px solid #171717;
     border-bottom: 1px solid #171717;
     font-family: var(--fonte-corpo);
-    font-size: 12px;
+    font-size: 15px;
     color: #171717;
 }
 
